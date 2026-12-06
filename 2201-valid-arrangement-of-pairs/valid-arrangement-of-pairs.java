@@ -1,50 +1,42 @@
 
-import java.util.*;
-
 class Solution {
     public int[][] validArrangement(int[][] pairs) {
-        Map<Integer, List<Integer>> graph = new HashMap<>();
+        Map<Integer, ArrayDeque<Integer>> graph = new HashMap<>();
         Map<Integer, Integer> degree = new HashMap<>();
 
         for (int[] p : pairs) {
-            graph.computeIfAbsent(p[0], k -> new ArrayList<>()).add(p[1]);
-
-            degree.put(p[0], degree.getOrDefault(p[0], 0) + 1);
-            degree.put(p[1], degree.getOrDefault(p[1], 0) - 1);
+            graph.computeIfAbsent(p[0], k -> new ArrayDeque<>()).add(p[1]);
+            degree.merge(p[0], 1, Integer::sum);
+            degree.merge(p[1], -1, Integer::sum);
         }
 
         int start = pairs[0][0];
 
-        for (int node : degree.keySet()) {
-            if (degree.get(node) == 1) {
-                start = node;
+        for (int x : degree.keySet())
+            if (degree.get(x) == 1) {
+                start = x;
                 break;
             }
+
+        int n = pairs.length, top = 0, k = 0;
+        int[] stack = new int[n + 1], path = new int[n + 1];
+        stack[top++] = start;
+
+        while (top > 0) {
+            int u = stack[top - 1];
+            ArrayDeque<Integer> q = graph.get(u);
+
+            if (q != null && !q.isEmpty())
+                stack[top++] = q.removeLast();
+            else
+                path[k++] = stack[--top];
         }
 
-        Stack<Integer> stack = new Stack<>();
-        List<Integer> path = new ArrayList<>();
+        int[][] ans = new int[n][2];
 
-        stack.push(start);
-
-        while (!stack.isEmpty()) {
-            int node = stack.peek();
-
-            if (graph.containsKey(node) && !graph.get(node).isEmpty()) {
-                int next = graph.get(node).remove(graph.get(node).size() - 1);
-                stack.push(next);
-            } else {
-                path.add(stack.pop());
-            }
-        }
-
-        Collections.reverse(path);
-
-        int[][] ans = new int[pairs.length][2];
-
-        for (int i = 0; i < pairs.length; i++) {
-            ans[i][0] = path.get(i);
-            ans[i][1] = path.get(i + 1);
+        for (int i = 0; i < n; i++) {
+            ans[i][0] = path[n - i];
+            ans[i][1] = path[n - i - 1];
         }
 
         return ans;
