@@ -8,17 +8,15 @@ class Solution {
 
         for (int i = 0; i < n; i++) {
             sum += nums[i];
+            long d = Math.abs(sum / (i + 1) -
+                    (i == n - 1 ? 0 : (total - sum) / (n - i - 1)));
 
-            long left = sum / (i + 1);
-            long right = i == n - 1 ? 0 : (total - sum) / (n - i - 1);
-            long diff = Math.abs(left - right);
-
-            if (diff < min) {
-                min = diff;
+            if (d < min) {
+                min = d;
                 ans = i;
+                if (d == 0) break;
             }
         }
-
         return ans;
     }
 }
